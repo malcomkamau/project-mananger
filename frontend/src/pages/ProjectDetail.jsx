@@ -293,12 +293,15 @@ export default function ProjectDetail() {
 
                   <div className="flex items-center gap-6 mb-6">
                     {task.assignee && (
-                      <div className="flex items-center gap-2 text-sm text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                      <Link 
+                        to={`/profile/${task.assignee.id}`}
+                        className="flex items-center gap-2 text-sm text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer"
+                      >
                         <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xs font-bold">
-                          {task.assignee.name.charAt(0)}
+                          {task.assignee.firstName?.charAt(0)}
                         </div>
-                        {task.assignee.name}
-                      </div>
+                        {task.assignee.firstName} {task.assignee.lastName}
+                      </Link>
                     )}
                     <div className="flex items-center gap-2 text-sm text-slate-500">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

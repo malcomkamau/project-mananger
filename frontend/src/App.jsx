@@ -8,6 +8,10 @@ import Dashboard from './pages/Dashboard';
 import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
 import GanttView from './pages/GanttView';
+import UserProfile from './pages/UserProfile';
+import MyProfile from './pages/MyProfile';
+import MyTasks from './pages/MyTasks';
+import Team from './pages/Team';
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -35,8 +39,12 @@ function AppRoutes() {
       <Route path="/projects" element={<PrivateRoute><Projects /></PrivateRoute>} />
       <Route path="/projects/:id" element={<PrivateRoute><ProjectDetail /></PrivateRoute>} />
       <Route path="/gantt" element={<PrivateRoute><GanttView /></PrivateRoute>} />
+      <Route path="/my-tasks" element={<PrivateRoute><MyTasks /></PrivateRoute>} />
+      <Route path="/team" element={<PrivateRoute><Team /></PrivateRoute>} />
+      <Route path="/profile/:id" element={<PrivateRoute><UserProfile /></PrivateRoute>} />
+      <Route path="/my-profile" element={<PrivateRoute><MyProfile /></PrivateRoute>} />
       
-      <Route path="/" element={<Navigate to="/dashboard" />} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

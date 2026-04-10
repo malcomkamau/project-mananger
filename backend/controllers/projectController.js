@@ -92,7 +92,8 @@ exports.createProject = async (req, res) => {
       startDate,
       endDate,
       color,
-      ownerId: req.user.id
+      ownerId: req.user.id,
+      projectManagers: [req.user.id] // Creator is the default project manager
     });
 
     const projectWithOwner = await Project.findByPk(project.id, {
@@ -218,4 +219,130 @@ exports.getGanttData = async (req, res) => {
     console.error('Get Gantt data error:', error);
     res.status(500).json({ error: 'Failed to fetch Gantt data' });
   }
+};
+
+// Get project managers
+exports.getProjectManagers = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const project = await Project.findByPk(id);
+
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // Fetch manager details
+    const managers = await User.findAll({
+      where: {
+        id: { [Op.in]: project.projectManagers || [] }
+      },
+      attributes: ['id', 'firstName', 'lastName', 'email']
+    });
+
+    const managersWithNames = managers.map(manager => ({
+      ...manager.toJSON(),
+      name: `${manager.firstName} ${manager.lastName}`
+    }));
+
+    res.json(managersWithNames);
+  } catch (error) {
+    console.error('Get project managers error:', error);
+    res.status(500).json({ error: 'Failed to fetch project managers' });
+  }
+};
+
+// Add project manager
+exports.addProjectManager = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { userId } = req.body;
+    const currentUserId = req.user.id;
+
+    const project = await Project.findByPk(id);
+
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // Check if current user is a project manager or owner
+    const isManager = project.projectManagers.includes(currentUserId) || project.ownerId === currentUserId;
+    
+    if (!isManager) {
+      return res.status(403).json({ error: 'Only project managers can add other managers' });
+    }
+
+    // Check if user exists
+    const user = await User.findByPk(userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Check if user is already a manager
+    if (project.projectManagers.includes(userId)) {
+      return res.status(400).json({ error: 'User is already a project manager' });
+    }
+
+    // Add user to project managers
+    const updatedManagers = [...project.projectManagers, userId];
+    await project.update({ projectManagers: updatedManagers });
+
+    res.json({ message: 'Project manager added successfully', projectManagers: updatedManagers });
+  } catch (error) {
+    console.error('Add project manager error:', error);
+    res.status(500).json({ error: 'Failed to add project manager' });
+  }
+};
+
+// Remove project manager
+exports.removeProjectManager = async (req, res) => {
+  try {
+    const { id, userId } = req.params;
+    const currentUserId = req.user.id;
+
+    const project = await Project.findByPk(id);
+
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // Check if current user is a project manager or owner
+    const isManager = project.projectManagers.includes(currentUserId) || project.ownerId === currentUserId;
+    
+    if (!isManager) {
+      return res.status(403).json({ error: 'Only project managers can remove other managers' });
+    }
+
+    // Prevent removing the owner
+    if (parseInt(userId) === project.ownerId) {
+      return res.status(400).json({ error: 'Cannot remove the project owner as a manager' });
+    }
+
+    // Check if user is a manager
+    if (!project.projectManagers.includes(parseInt(userId))) {
+      return res.status(400).json({ error: 'User is not a project manager' });
+    }
+
+    // Remove user from project managers
+    const updatedManagers = project.projectManagers.filter(id => id !== parseInt(userId));
+    
+    // Ensure at least one manager remains
+    if (updatedManagers.length === 0) {
+      return res.status(400).json({ error: 'Cannot remove the last project manager' });
+    }
+
+    await project.update({ projectManagers: updatedManagers });
+
+    res.json({ message: 'Project manager removed successfully', projectManagers: updatedManagers });
+  } catch (error) {
+    console.error('Remove project manager error:', error);
+    res.status(500).json({ error: 'Failed to remove project manager' });
+  }
+};
+
+// Helper function to check if user is a project manager
+exports.isProjectManager = async (projectId, userId) => {
+  const project = await Project.findByPk(projectId);
+  if (!project) return false;
+  return project.projectManagers.includes(userId) || project.ownerId === userId;
 };

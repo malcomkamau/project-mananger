@@ -70,6 +70,51 @@ const Task = sequelize.define('Task', {
       model: 'users',
       key: 'id'
     }
+  },
+  // Submission fields
+  submissionStatus: {
+    type: DataTypes.ENUM('not_submitted', 'submitted', 'approved', 'rejected'),
+    defaultValue: 'not_submitted',
+    comment: 'Status of task submission'
+  },
+  submittedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    comment: 'Timestamp when task was submitted'
+  },
+  submissionDescription: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    comment: 'User submission notes/description'
+  },
+  submissionLinks: {
+    type: DataTypes.JSON,
+    defaultValue: [],
+    comment: 'Array of URLs/links provided by user'
+  },
+  submissionFiles: {
+    type: DataTypes.JSON,
+    defaultValue: [],
+    comment: 'Array of uploaded file paths'
+  },
+  reviewedBy: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'users',
+      key: 'id'
+    },
+    comment: 'Manager/admin who reviewed the submission'
+  },
+  reviewedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    comment: 'Timestamp when submission was reviewed'
+  },
+  reviewNotes: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    comment: 'Manager/admin feedback on submission'
   }
 }, {
   tableName: 'tasks',

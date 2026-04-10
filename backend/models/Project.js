@@ -43,6 +43,11 @@ const Project = sequelize.define('Project', {
       model: 'users',
       key: 'id'
     }
+  },
+  projectManagers: {
+    type: DataTypes.JSON,
+    defaultValue: [],
+    comment: 'Array of user IDs who can manage this project and review submissions'
   }
 }, {
   tableName: 'projects',

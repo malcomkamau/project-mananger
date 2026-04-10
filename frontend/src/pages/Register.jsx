@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -27,7 +29,7 @@ export default function Register() {
     }
 
     setLoading(true);
-    const result = await register(name, email, password);
+    const result = await register({ firstName, lastName, email, phoneNumber, password });
     
     if (result.success) {
       navigate('/dashboard');
@@ -71,18 +73,49 @@ export default function Register() {
               </div>
             )}
 
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label htmlFor="firstName" className="block text-sm font-semibold text-slate-700">
+                  First Name
+                </label>
+                <input
+                  id="firstName"
+                  type="text"
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400"
+                  placeholder="John"
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="lastName" className="block text-sm font-semibold text-slate-700">
+                  Last Name
+                </label>
+                <input
+                  id="lastName"
+                  type="text"
+                  required
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400"
+                  placeholder="Doe"
+                />
+              </div>
+            </div>
+
             <div className="space-y-2">
-              <label htmlFor="name" className="block text-sm font-semibold text-slate-700">
-                Full Name
+              <label htmlFor="phoneNumber" className="block text-sm font-semibold text-slate-700">
+                Phone Number
               </label>
               <input
-                id="name"
-                type="text"
+                id="phoneNumber"
+                type="tel"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400"
-                placeholder="John Doe"
+                placeholder="+254 700 000 000"
               />
             </div>
 

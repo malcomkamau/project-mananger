@@ -14,7 +14,10 @@ export default function TaskModal({ task, project, onClose }) {
     startDate: '',
     endDate: '',
     estimatedHours: '',
+    assignedTo: '',
   });
+  const [users, setUsers] = useState([]);
+  const [searchUser, setSearchUser] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -29,9 +32,20 @@ export default function TaskModal({ task, project, onClose }) {
         startDate: task.startDate ? task.startDate.split('T')[0] : '',
         endDate: task.endDate ? task.endDate.split('T')[0] : '',
         estimatedHours: task.estimatedHours || '',
+        assignedTo: task.assignedTo || '',
       });
     }
+    fetchUsers();
   }, [task]);
+
+  const fetchUsers = async () => {
+    try {
+      const response = await axios.get('/api/users');
+      setUsers(response.data);
+    } catch (error) {
+      console.error('Failed to fetch users:', error);
+    }
+  };
 
   const { confirm } = useModal();
   const toast = useToast();
@@ -263,6 +277,31 @@ export default function TaskModal({ task, project, onClose }) {
               className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-500 outline-none transition-all text-slate-900"
               placeholder="0"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">Assign To</label>
+            <div className="relative">
+              <select
+                name="assignedTo"
+                value={formData.assignedTo}
+                onChange={handleChange}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:bg-white focus:border-blue-500 outline-none transition-all appearance-none text-slate-900 cursor-pointer"
+              >
+                <option value="">Unassigned</option>
+                {users.map(user => (
+                  <option key={user.id} value={user.id}>
+                    {user.name} ({user.email})
+                  </option>
+                ))}
+              </select>
+              <svg className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Note: A user can only be assigned one active task at a time.
+            </p>
           </div>
 
           <div className="flex items-center justify-end gap-4 pt-6 border-t border-slate-100">

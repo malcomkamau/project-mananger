@@ -4,7 +4,7 @@ const { User } = require('../models');
 
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { firstName, lastName, email, phoneNumber, password, role } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ where: { email } });
@@ -17,8 +17,10 @@ exports.register = async (req, res) => {
 
     // Create user
     const user = await User.create({
-      name,
+      firstName,
+      lastName,
       email,
+      phoneNumber,
       password: hashedPassword,
       role: role || 'member'
     });
@@ -35,7 +37,9 @@ exports.register = async (req, res) => {
       token,
       user: {
         id: user.id,
-        name: user.name,
+        name: user.name, // Virtual field
+        firstName: user.firstName,
+        lastName: user.lastName,
         email: user.email,
         role: user.role
       }

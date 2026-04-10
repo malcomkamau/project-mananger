@@ -13,4 +13,10 @@ router.put('/:id', projectController.updateProject);
 router.delete('/:id', projectController.deleteProject);
 router.get('/:id/gantt', projectController.getGanttData);
 
+// Project manager routes
+router.get('/:id/managers', projectController.getProjectManagers);
+router.post('/:id/managers', projectController.addProjectManager);
+router.delete('/:id/managers/:userId', projectController.removeProjectManager);
+
 module.exports = router;
+
